@@ -5,6 +5,7 @@ import psutil
 import slack
 
 
+# Read config.ini
 class Configuration:
     config = ConfigParser()
     config.read('config.ini')
@@ -38,12 +39,14 @@ def main():
         time.sleep(30)
 
 
+# Check the status of a service
 def return_code(command):
     process = Popen(command, stderr=PIPE, stdin=PIPE, stdout=PIPE, shell=True)
     process.communicate()
     return process.returncode
 
 
+# Create a dictionary with the services and their status
 def watch_services():
     watched = {}
     for service in configuration.services:
@@ -55,19 +58,25 @@ def watch_services():
     return watched
 
 
+# Remove a blacklisted service if it is running again
 def update_black_list(unit):
     command = f'systemctl status {unit}'
     if return_code(command) == 0:
         black_list.remove(unit)
 
 
+# Send message to the Slack channel
 def send_message(message):
     client = slack.WebClient(configuration.token)
     client.chat_postMessage(channel=configuration.channel, text=message)
 
 
+# Try to restart the service. Don't forget to edit /etc/sudoers:
+# sudo visudo
+# <user>    ALL = NOPASSWD:     /bin/systemctl restart <service>
+# https://www.cyberciti.biz/faq/linux-unix-running-sudo-command-without-a-password/
 def restart(unit):
-    command = f'sudo systemctl restart {unit}'
+    command = f'sudo systemctl restart {unit}'  # sudo needs password
     send_message('Attempting restart...')
     for i in range(configuration.attempts):
         if return_code(command) == 0:
@@ -76,6 +85,9 @@ def restart(unit):
             break
         else:
             send_message(f'Failed to restart {unit}.')
+            # Stop to try when reached the number of attempts defined in
+            # config.ini and blacklist the service to ensure that no more
+            # restarts are attempted in the next iteration of main loop
             if i + 1 == configuration.attempts:
                 send_message(f':red_circle: {configuration.users} '
                              f'Restart failed {i + 1} times. No more '
