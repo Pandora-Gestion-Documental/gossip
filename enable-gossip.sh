@@ -12,13 +12,12 @@ WantedBy=multi-user.target
 
 [Service]
 Type=simple
-USER=$USER
 ExecStart=/usr/bin/python3 $PWD/gossip.py
 Restart=on-failure
-RestartSec=30" >> /usr/lib/systemd/system/gossip.service
+RestartSec=30" >> /etc/systemd/system/gossip.service
 
 # Reload systemd
 systemctl daemon-reload
 
 # Enable and start service
-systemctl enable atom-worker
+systemctl enable gossip

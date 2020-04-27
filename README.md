@@ -73,7 +73,7 @@ For instance, if you are monitoring Nginx and MySQL, you would append this line 
 Gossip is bundled with a script that enables it to run as a **systemd service**. Type:
 
 ```shell script
-sudo chmod +x enable.gossip.sh && ./enable-gossip.sh
+sudo chmod +x enable-gossip.sh && sudo ./enable-gossip.sh
 ``` 
 
 Now you can use `systemctl` to run, monitor and stop Gossip:
