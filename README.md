@@ -76,6 +76,8 @@ Gossip is bundled with a script that enables it to run as a **systemd service**.
 sudo chmod +x enable-gossip.sh && sudo ./enable-gossip.sh
 ``` 
 
+This script will prompt you for the user who will run the script. This user must be the same specified in the sudoers file.
+
 Now you can use `systemctl` to run, monitor and stop Gossip:
 
 ```
