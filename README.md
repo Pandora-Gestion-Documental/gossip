@@ -8,14 +8,14 @@ It was inspired by @glennzw's [DevOops](https://github.com/glennzw/DevOops).
 
 ## Requirements
 
-* Python 3.6+.
-* SSH access and sudo privileges on the server that you want to monitor.
-* Slack account with administration privileges.
+- Python 3.6+.
+- SSH access and sudo privileges on the server that you want to monitor.
+- Slack account with administration privileges.
 
 ## Generate a Slack API token
 
 1. Create a [new Slack App](https://api.slack.com/apps/).
-2. Go to **OAuth & Permissions** and add a `chat:write` scope to your app.
+2. Go to **OAuth & Permissions** and add a `chat:write` scope to your app. You can also create the app from the manifest file shipped with Gossip.
 3. [Add the app to your workspace](https://slack.com/help/articles/202035138-Add-an-app-to-your-workspace).
 4. Add the app to the channel where you want to receive the messages.
 5. Go back to OAuth & Permissions and copy the **Bot User OAuth Access Token**.
@@ -30,11 +30,16 @@ git clone https://gitlab.com/guillearch/gossip.git
 
 ## Install the dependencies
 
-Move to the folder of the repo and type:
+Gossip uses Poetry to manage Python dependencies. Make sure you have [Poetry installed](https://python-poetry.org/docs/#installing-with-the-official-installer).
+
+Then, move to the folder of the repo and install dependencies:
 
 ```shell script
-pip install -r requirements.txt
+cd gossip
+poetry install
 ```
+
+This will create a virtual environment managed by Poetry and install all required packages.
 
 ## Edit the config file
 
@@ -74,7 +79,7 @@ Gossip is bundled with a script that enables it to run as a **systemd service**.
 
 ```shell script
 sudo chmod +x enable-gossip.sh && sudo ./enable-gossip.sh
-``` 
+```
 
 This script will prompt you for the user who will run the script. This user must be the same specified in the sudoers file.
 
@@ -92,5 +97,5 @@ sudo stop systemctl stop gossip
 If you don't want to enable it as a systemd service, you can run it directly:
 
 ```
-sudo python3 gossip.py &
+poetry run python gossip.py &
 ```
