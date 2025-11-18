@@ -1,0 +1,17 @@
+[tool.poetry]
+name = "gossip"
+version = "0.1.0"
+description = "Python script to monitor systemd services, notify to Slack on fail and attempt restart"
+authors = ["Guillermo Castellano <gcastellano@protonmail.com>"]
+license = "MIT License"
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.6"
+psutil = "^5.9.8"
+slack_sdk = "^3.27.0"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -18,7 +18,7 @@ WantedBy=multi-user.target
 Type=simple
 User=$username
 WorkingDirectory=$PWD
-ExecStart=/usr/bin/python3 $PWD/gossip.py
+ExecStart=/home/$username/.local/bin/poetry run python gossip.py
 Restart=on-failure
 RestartSec=30" >> /etc/systemd/system/gossip.service
 
