@@ -1,6 +1,6 @@
 display_information:
-  name: Gossip Monitor
-  description: Sends alerts about failed systemd services.
+  name: Gossip
+  description: Gossip is a free Python script that will monitor a list of systemd services, send a message to a Slack channel on fail and attempt restart.
   background_color: "#afcb05"
 
 features:
