@@ -1,0 +1,19 @@
+display_information:
+  name: Gossip Monitor
+  description: Sends alerts about failed systemd services.
+  background_color: "#afcb05"
+
+features:
+  bot_user:
+    display_name: Gossip
+    always_online: true
+
+oauth_config:
+  scopes:
+    bot:
+      - chat:write
+
+settings:
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  is_hosted: false
