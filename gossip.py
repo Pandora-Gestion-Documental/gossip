@@ -2,7 +2,8 @@ from configparser import ConfigParser
 from subprocess import Popen, PIPE
 import time
 import psutil
-import slack
+from slack_sdk import WebClient
+from slack_sdk.errors import SlackApiError
 
 
 # Read config.ini
@@ -66,9 +67,12 @@ def update_black_list(unit):
 
 
 # Send message to the Slack channel
-def send_message(message):
-    client = slack.WebClient(configuration.token)
-    client.chat_postMessage(channel=configuration.channel, text=message)
+def send_message(text):
+    client = WebClient(token=configuration.token)
+    try:
+        client.chat_postMessage(channel=configuration.channel, text=text)
+    except SlackApiError as e:
+        print(f"Error sending message to Slack: {e.response['error']}")
 
 
 # Try to restart the service. Don't forget to edit /etc/sudoers:
