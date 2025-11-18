@@ -107,7 +107,7 @@ def restart(unit):
             if attempt + 1 == configuration.attempts:
                 send_message(
                     f":red_circle: {configuration.users} "
-                    f"Restart failed {i + 1} times. No more "
+                    f"Restart failed {attempt + 1} times. No more "
                     f"restarts will be attempted. Please log in to "
                     f"the server and restart *{unit}* manually. "
                     f"I am so sorry. Love, your Server."
