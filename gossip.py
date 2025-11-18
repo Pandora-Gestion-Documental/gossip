@@ -8,13 +8,14 @@ from slack_sdk.errors import SlackApiError
 
 # Read config.ini
 class Configuration:
-    config = ConfigParser()
-    config.read('config.ini')
-    token = config.get('Slack', 'Token')
-    channel = config.get('Slack', 'Channel')
-    users = ''.join(config.get('Slack', 'Users')).replace(',', ' ')
-    services = ''.join(config.get('Services', 'Services').split()).split(',')
-    attempts = int(config.get('Services', 'Attempts'))
+    def __init__(self):
+        config = ConfigParser()
+        config.read("config.ini")
+        self.token = config.get("Slack", "Token")
+        self.channel = config.get("Slack", "Channel")
+        self.users = config.get("Slack", "Users").replace(",", " ")
+        self.services = config.get("Services", "Services").replace(" ", "").split(",")
+        self.attempts = int(config.get("Services", "Attempts"))
 
 
 configuration = Configuration()
@@ -27,15 +28,20 @@ def main():
         cpu = psutil.cpu_percent()
         services_watched = watch_services()
 
-        for key, value in services_watched.items():
-            if key in black_list:
-                update_black_list(key)
-                continue
-            if value != 0:
-                send_message(f':large_blue_circle: Dear Human,'
-                             f'service *{key}* has stopped! '
-                             f'CPU load: {cpu}%. RAM load: {ram}%.')
-                restart(key)
+        for service, status in services_watched.items():
+            if service in black_list:
+                if return_code(f"systemctl is-active {service}") == 0:
+                    black_list.remove(service)
+                else:
+                    continue
+
+            if status != 0:
+                send_message(
+                    f":large_blue_circle: Dear Human, "
+                    f"service *{service}* has stopped!\n"
+                    f"CPU load: {cpu}%. RAM load: {ram}%."
+                )
+                restart(service)
 
         time.sleep(30)
 
@@ -51,19 +57,22 @@ def return_code(command):
 def watch_services():
     watched = {}
     for service in configuration.services:
-        command = f'systemctl status {service}'
+        command = f"systemctl status {service}"
         status = return_code(command)
+
         if status == 4:
-            exit(f'Service {service} is not enabled!')
-        watched.update({service: status})
+            raise SystemExit(f"Service {service} is not enabled!")
+
+        watched[service] = status
+
     return watched
 
 
 # Remove a blacklisted service if it is running again
-def update_black_list(unit):
-    command = f'systemctl status {unit}'
+def update_black_list(service):
+    command = f"systemctl status {service}"
     if return_code(command) == 0:
-        black_list.remove(unit)
+        black_list.remove(service)
 
 
 # Send message to the Slack channel
@@ -80,25 +89,31 @@ def send_message(text):
 # <user>    ALL = NOPASSWD:     /bin/systemctl restart <service>
 # https://www.cyberciti.biz/faq/linux-unix-running-sudo-command-without-a-password/
 def restart(unit):
-    command = f'sudo systemctl restart {unit}'  # sudo needs password
-    send_message('Attempting restart...')
-    for i in range(configuration.attempts):
-        if return_code(command) == 0:
-            send_message(f':white_circle: Successfully restarted *{unit}*! '
-                         f'You owe me. Love, your Server.')
-            break
+    send_message("Attempting restart...")
+    command = f"sudo systemctl restart {unit}"  # sudo needs password
+
+    for attempt in range(configuration.attempts):
+        returncode = return_code(command)
+        status = return_code(f"systemctl is-active {unit}")
+
+        if returncode == 0 and status == 0:
+            send_message(
+                f":white_circle: Successfully restarted *{unit}*! "
+                f"You owe me. Love, your Server."
+            )
+            return
         else:
-            send_message(f'Failed to restart {unit}.')
-            # Stop to try when reached the number of attempts defined in
-            # config.ini and blacklist the service to ensure that no more
-            # restarts are attempted in the next iteration of main loop
-            if i + 1 == configuration.attempts:
-                send_message(f':red_circle: {configuration.users} '
-                             f'Restart failed {i + 1} times. No more '
-                             f'restarts will be attempted. Please log in to '
-                             f'the server and restart *{unit}* manually. '
-                             f'I am so sorry. Love, your Server.')
+            send_message(f"Failed to restart {unit}.")
+            if attempt + 1 == configuration.attempts:
+                send_message(
+                    f":red_circle: {configuration.users} "
+                    f"Restart failed {i + 1} times. No more "
+                    f"restarts will be attempted. Please log in to "
+                    f"the server and restart *{unit}* manually. "
+                    f"I am so sorry. Love, your Server."
+                )
                 black_list.append(unit)
 
 
-main()
+if __name__ == "__main__":
+    main()
